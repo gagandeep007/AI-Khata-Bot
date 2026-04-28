@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+streamlit_app/venv/
+streamlit_app/__pycache__/
+
+# Streamlit config
+streamlit_app/.streamlit/
+
+# Build output
+dist/
+
+# Environment secrets
+.env
+
+# Test coverage
+coverage/

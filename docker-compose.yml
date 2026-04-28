@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - OPEN_API_KEY=${OPEN_API_KEY}
+      - MONGO_URI=mongodb://mongo:27017/financial
+      - NODE_OPTIONS=--dns-result-order=ipv4first
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./streamlit_app
+      dockerfile: Dockerfile.streamlit
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://api:3000/webhook/whatsapp
+      - TRANSACTIONS_URL=http://api:3000/webhook/transactions
+      - AUTH_URL=http://api:3000/auth
+    volumes:
+      - ./streamlit_app:/app
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
